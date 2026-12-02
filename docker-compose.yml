@@ -1,0 +1,59 @@
+services:
+  studio-backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.studio
+    image: voice-lab-studio-backend:latest
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      STUDIO_WORKER_URL: ${STUDIO_WORKER_URL:-http://host.docker.internal:8000}
+      STUDIO_WORKER_URLS: ${STUDIO_WORKER_URLS:-}
+      STUDIO_WORKER_API_KEY: ${STUDIO_WORKER_API_KEY:-}
+      STUDIO_DATA_DIR: /data/studio
+      STUDIO_JWT_SECRET: ${STUDIO_JWT_SECRET:-}
+      STUDIO_JWT_EXPIRE_HOURS: ${STUDIO_JWT_EXPIRE_HOURS:-72}
+      STUDIO_ADMIN_USERNAME: ${STUDIO_ADMIN_USERNAME:-admin}
+      STUDIO_ADMIN_EMAIL: ${STUDIO_ADMIN_EMAIL:-admin@voicelab.local}
+      STUDIO_ADMIN_PASSWORD: ${STUDIO_ADMIN_PASSWORD:-admin123}
+      STUDIO_DEFAULT_MAX_VOICES: ${STUDIO_DEFAULT_MAX_VOICES:-5}
+      STUDIO_DEFAULT_MAX_CHARS: ${STUDIO_DEFAULT_MAX_CHARS:-5000}
+      STUDIO_CORS_ORIGINS: ${STUDIO_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
+    ports:
+      - "${STUDIO_API_PORT:-8080}:8080"
+    volumes:
+      - studio_data:/data/studio
+
+  studio-web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    image: voice-lab-studio-web:latest
+    restart: unless-stopped
+    depends_on:
+      studio-backend:
+        condition: service_healthy
+    ports:
+      - "${STUDIO_WEB_PORT:-3000}:80"
+
+  voice-mcp:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mcp
+    image: voice-lab-mcp:latest
+    restart: unless-stopped
+    depends_on:
+      studio-backend:
+        condition: service_healthy
+    environment:
+      VOICE_LAB_MCP_STUDIO_URL: http://studio-backend:8080
+      VOICE_LAB_MCP_AUTH_REQUIRED: ${VOICE_LAB_MCP_AUTH_REQUIRED:-1}
+      VOICE_LAB_MCP_OUTPUT_DIR: /data/mcp_outputs
+    ports:
+      - "${MCP_PORT:-8090}:8090"
+    volumes:
+      - ./outputs/mcp:/data/mcp_outputs
+
+volumes:
+  studio_data:

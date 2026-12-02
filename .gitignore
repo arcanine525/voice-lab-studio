@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+
+# Runtime data (SQLite DB, cloned voice clips, generated audio)
+studio_data/
+outputs/*
+!outputs/.gitkeep
+voices/*
+!voices/.gitkeep
+
+# Frontend build / node deps
+web/node_modules/
+web/dist/

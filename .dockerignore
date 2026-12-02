@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+outputs
+voices
+studio_data
+*.png
+web/node_modules
+web/dist

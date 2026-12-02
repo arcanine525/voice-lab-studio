@@ -1,0 +1,555 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1004" width="1520" height="1004" role="img" aria-labelledby="title desc">
+  <title id="title">Voice Lab Studio — Component Architecture Diagram</title>
+  <desc id="desc">Detailed component-level architecture diagram showing all modules and interconnections across Frontend SPA, Nginx Edge, MCP Server, Studio Backend (FastAPI routers, auth, domain services, SQLite), CLI Ports &amp; Adapters, VieNeu TTS Worker, and Persistent Storage.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0d0f13; }
+      .zone-web { fill: #12161e; stroke: #f97316; stroke-width: 1.3; stroke-opacity: 0.65; }
+      .zone-mcp { fill: #12161e; stroke: #38bdf8; stroke-width: 1.3; stroke-opacity: 0.65; }
+      .zone-studio { fill: #12161e; stroke: #fb923c; stroke-width: 1.3; stroke-opacity: 0.7; }
+      .zone-worker { fill: #12161e; stroke: #22c55e; stroke-width: 1.3; stroke-opacity: 0.65; }
+      .zone-cli { fill: #12161e; stroke: #94a3b8; stroke-width: 1.25; stroke-opacity: 0.55; }
+      .zone-store { fill: #12161e; stroke: #a78bfa; stroke-width: 1.3; stroke-opacity: 0.6; }
+
+      .comp { fill: #1a1f2a; stroke: #2c3344; stroke-width: 1.05; }
+      .comp-hi-orange { fill: #1f1a18; stroke: #f97316; stroke-width: 1.1; stroke-opacity: 0.65; }
+      .comp-hi-sky { fill: #141f28; stroke: #38bdf8; stroke-width: 1.1; stroke-opacity: 0.65; }
+      .comp-hi-green { fill: #132119; stroke: #22c55e; stroke-width: 1.1; stroke-opacity: 0.65; }
+      .comp-hi-purple { fill: #1b1828; stroke: #a78bfa; stroke-width: 1.1; stroke-opacity: 0.65; }
+
+      .title { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f1f3f7; }
+      .subtitle { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #949ca9; }
+      .ztitle { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f1f3f7; }
+      .zsub { font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8f98a8; }
+      .ctitle { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f0f2f5; }
+      .cbody { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #9aa3b2; }
+      .cmono { font: 500 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd3e0; }
+      .badge-orange { font: 600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fb923c; }
+      .badge-sky { font: 600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #38bdf8; }
+      .badge-green { font: 600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #4ade80; }
+      .badge-purple { font: 600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #c4b5fd; }
+      .badge-muted { font: 600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
+
+      .pill { fill: #141821; stroke: #2c3446; stroke-width: 1; }
+
+      .ln-orange { fill: none; stroke: #f97316; stroke-width: 1.65; }
+      .ln-sky { fill: none; stroke: #38bdf8; stroke-width: 1.65; }
+      .ln-green { fill: none; stroke: #22c55e; stroke-width: 1.65; }
+      .ln-purple { fill: none; stroke: #a78bfa; stroke-width: 1.45; stroke-dasharray: 5 3.5; }
+      .ln-muted { fill: none; stroke: #64748b; stroke-width: 1.45; }
+      .ln-internal { fill: none; stroke: #525d73; stroke-width: 1.2; }
+    </style>
+
+    <marker id="ar-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#f97316" />
+    </marker>
+    <marker id="ar-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38bdf8" />
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#22c55e" />
+    </marker>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="ar-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b" />
+    </marker>
+    <marker id="ar-int" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#6b7280" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" width="1520" height="1004" rx="14" />
+
+  <!-- ====================================================================== -->
+  <!-- HEADER & LEGEND                                                        -->
+  <!-- ====================================================================== -->
+  <g transform="translate(28, 22)">
+    <rect x="0" y="3" width="34" height="34" rx="8" fill="#231914" stroke="#f97316" stroke-opacity="0.5" />
+    <rect x="7" y="16" width="3" height="8" rx="1.5" fill="#f97316" />
+    <rect x="12.5" y="10" width="3" height="20" rx="1.5" fill="#f97316" />
+    <rect x="18" y="8" width="3" height="24" rx="1.5" fill="#f97316" />
+    <rect x="23.5" y="13" width="3" height="14" rx="1.5" fill="#fb923c" />
+
+    <text x="46" y="19" class="title">Voice Lab Studio — Component Interaction Architecture</text>
+    <text x="46" y="38" class="subtitle">End-to-End Module Map · Frontend SPA · MCP Server · Studio Control Plane · CLI Ports &amp; Adapters · VieNeu TTS Worker · Storage</text>
+
+    <!-- Legend -->
+    <g transform="translate(916, 12)">
+      <line x1="0" y1="8" x2="22" y2="8" class="ln-orange" />
+      <text x="28" y="12" class="cbody">Web HTTP / JWT</text>
+
+      <line x1="126" y1="8" x2="148" y2="8" class="ln-sky" />
+      <text x="154" y="12" class="cbody">MCP / vlk_ Key</text>
+
+      <line x1="246" y1="8" x2="268" y2="8" class="ln-green" />
+      <text x="274" y="12" class="cbody">TTS Worker IPC</text>
+
+      <line x1="370" y1="8" x2="392" y2="8" class="ln-purple" />
+      <text x="398" y="12" class="cbody">Disk / SQLite</text>
+
+      <line x1="482" y1="8" x2="504" y2="8" class="ln-muted" />
+      <text x="510" y="12" class="cbody">CLI / Direct</text>
+    </g>
+  </g>
+
+  <line x1="28" y1="74" x2="1492" y2="74" stroke="#222836" stroke-width="1" />
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 1 (TOP-LEFT): FRONTEND SPA + NGINX (studio-web)              -->
+  <!-- x: 28..388 (width 360), y: 90..418 (height 328)                        -->
+  <!-- ====================================================================== -->
+  <g transform="translate(28, 90)">
+    <rect class="zone-web" width="360" height="328" rx="12" />
+    <text x="16" y="25" class="ztitle">1. Frontend SPA &amp; Edge (studio-web)</text>
+    <rect x="294" y="10" width="52" height="19" rx="4" fill="#2a1c15" />
+    <text x="303" y="23" class="badge-orange">:3000</text>
+    <text x="16" y="42" class="zsub">web/src/ · React 19 · Vite · Tailwind CSS · Nginx 1.27</text>
+
+    <!-- Pages -->
+    <g transform="translate(14, 54)">
+      <rect class="comp" width="160" height="122" rx="7" />
+      <text x="10" y="19" class="ctitle">Pages (pages/*.tsx)</text>
+      <text x="10" y="37" class="cmono">• LoginPage (/login)</text>
+      <text x="10" y="52" class="cmono">• StudioPage (/studio)</text>
+      <text x="10" y="67" class="cmono">• VoicesPage (/voices)</text>
+      <text x="10" y="82" class="cmono">• BatchSrtPage (/batch)</text>
+      <text x="10" y="97" class="cmono">• History + ApiKeys</text>
+      <text x="10" y="112" class="cmono">• AdminPage (/admin)</text>
+    </g>
+
+    <!-- Shared Audio Components -->
+    <g transform="translate(186, 54)">
+      <rect class="comp" width="160" height="122" rx="7" />
+      <text x="10" y="19" class="ctitle">UI &amp; Audio Modules</text>
+      <text x="10" y="37" class="cmono">• AppShell + Theme</text>
+      <text x="10" y="52" class="cmono">• VoicePicker</text>
+      <text x="10" y="67" class="cmono">• WaveformDock</text>
+      <text x="18" y="81" class="cbody">Canvas peaks + seek</text>
+      <text x="10" y="97" class="cmono">• MicRecorder + wav.ts</text>
+      <text x="18" y="111" class="cbody">Browser 16-bit WAV</text>
+    </g>
+
+    <!-- Contexts & API Client -->
+    <g transform="translate(14, 190)">
+      <rect class="comp" width="160" height="60" rx="7" />
+      <text x="10" y="19" class="ctitle">Contexts (context/)</text>
+      <text x="10" y="35" class="cbody">Auth · Player · Theme</text>
+      <text x="10" y="49" class="cbody">JWT token + draft state</text>
+    </g>
+
+    <g transform="translate(186, 190)">
+      <rect class="comp-hi-orange" width="160" height="60" rx="7" />
+      <text x="10" y="19" class="ctitle">API Client (lib/api.ts)</text>
+      <text x="10" y="35" class="cbody">Typed fetch + Bearer JWT</text>
+      <text x="10" y="49" class="cbody">Blob fetch for audio/zip</text>
+    </g>
+
+    <!-- Nginx Gateway -->
+    <g transform="translate(14, 264)">
+      <rect class="comp-hi-orange" width="332" height="50" rx="7" />
+      <text x="12" y="19" class="ctitle">Nginx Reverse Proxy (web/nginx.conf)</text>
+      <text x="12" y="37" class="cmono" style="font-size: 9.2px;">SPA (/) · /api/* → studio-backend:8080 (25M · 300s)</text>
+    </g>
+
+    <!-- Internal arrows inside Web -->
+    <path d="M 94 176 L 94 188" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 266 176 L 266 188" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 174 220 L 184 220" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 266 250 L 266 262" class="ln-internal" marker-end="url(#ar-int)" />
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 2 (MID-LEFT): MCP SERVER (voice-mcp)                         -->
+  <!-- x: 28..388 (width 360), y: 436..714 (height 278)                       -->
+  <!-- ====================================================================== -->
+  <g transform="translate(28, 436)">
+    <rect class="zone-mcp" width="360" height="278" rx="12" />
+    <text x="16" y="25" class="ztitle">2. MCP Server (voice-mcp)</text>
+    <rect x="294" y="10" width="52" height="19" rx="4" fill="#102533" />
+    <text x="303" y="23" class="badge-sky">:8090</text>
+    <text x="16" y="42" class="zsub">src/voice_lab/mcp_server.py · MCP SDK v2</text>
+
+    <!-- External Agents + Transports -->
+    <g transform="translate(14, 54)">
+      <rect class="comp" width="160" height="72" rx="7" />
+      <text x="10" y="19" class="ctitle">AI Agent Clients</text>
+      <text x="10" y="36" class="cbody">Antigravity · HyperFrames</text>
+      <text x="10" y="51" class="cbody">Claude Code · Cursor</text>
+      <text x="10" y="64" class="cmono" style="font-size: 9.2px;">Bearer vlk_ / ?api_key=</text>
+    </g>
+
+    <g transform="translate(186, 54)">
+      <rect class="comp-hi-sky" width="160" height="72" rx="7" />
+      <text x="10" y="19" class="ctitle">Transports &amp; Auth</text>
+      <text x="10" y="36" class="cmono" style="font-size: 9.2px;">• HTTP /mcp (Streamable)</text>
+      <text x="10" y="51" class="cmono" style="font-size: 9.2px;">• Stdio (voice-lab-mcp)</text>
+      <text x="10" y="64" class="cbody" style="font-size: 9.8px;">AuthMiddleware + ContextVar</text>
+    </g>
+
+    <!-- MCP Tools -->
+    <g transform="translate(14, 140)">
+      <rect class="comp" width="332" height="56" rx="7" />
+      <text x="10" y="19" class="ctitle">MCP Tools (MCPServer)</text>
+      <text x="10" y="35" class="cmono">worker_health · list_voices · synthesize_speech</text>
+      <text x="10" y="49" class="cmono">synthesize_scenes · synthesize_srt · clone_voice</text>
+    </g>
+
+    <!-- Adapters -->
+    <g transform="translate(14, 210)">
+      <rect class="comp" width="160" height="54" rx="7" />
+      <text x="10" y="18" class="ctitle">Export &amp; Fallback</text>
+      <text x="10" y="33" class="cbody">ffmpeg MP3 · scene merge</text>
+      <text x="10" y="46" class="cbody">DirectWorkerMCPAdapter</text>
+    </g>
+
+    <g transform="translate(186, 210)">
+      <rect class="comp-hi-sky" width="160" height="54" rx="7" />
+      <text x="10" y="18" class="ctitle">StudioMCPAdapter</text>
+      <text x="10" y="33" class="cbody">Per-user Bearer vlk_...</text>
+      <text x="10" y="46" class="cmono" style="font-size: 9.3px;">X-Studio-Source: mcp</text>
+    </g>
+
+    <!-- Internal arrows inside MCP -->
+    <path d="M 174 90 L 184 90" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 266 126 L 266 138" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 94 196 L 94 208" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 266 196 L 266 208" class="ln-internal" marker-end="url(#ar-int)" />
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 3 (BOTTOM-LEFT): CLI & PORTS/ADAPTERS                        -->
+  <!-- x: 28..388 (width 360), y: 762..978 (height 216)                       -->
+  <!-- ====================================================================== -->
+  <g transform="translate(28, 762)">
+    <rect class="zone-cli" width="360" height="216" rx="12" />
+    <text x="16" y="25" class="ztitle">3. CLI &amp; Ports / Adapters (Local)</text>
+    <rect x="286" y="10" width="60" height="19" rx="4" fill="#1e2430" />
+    <text x="295" y="23" class="badge-muted">CLI/SDK</text>
+    <text x="16" y="42" class="zsub" style="font-size: 9.8px;">src/voice_lab/{cli,ports,service,voices,adapters}.py</text>
+
+    <g transform="translate(14, 54)">
+      <rect class="comp" width="160" height="66" rx="7" />
+      <text x="10" y="19" class="ctitle">CLI &amp; TTSService</text>
+      <text x="10" y="35" class="cmono">cli.py · service.py</text>
+      <text x="10" y="49" class="cbody">say · stream · batch · bench</text>
+      <text x="10" y="61" class="cbody">clone · forget · web · serve</text>
+    </g>
+
+    <g transform="translate(186, 54)">
+      <rect class="comp" width="160" height="66" rx="7" />
+      <text x="10" y="19" class="ctitle">Synthesizer Protocol</text>
+      <text x="10" y="35" class="cmono">ports.py (Interface)</text>
+      <text x="10" y="49" class="cbody">voices() · synthesize()</text>
+      <text x="10" y="61" class="cbody">stream() · register_voice()</text>
+    </g>
+
+    <g transform="translate(14, 136)">
+      <rect class="comp" width="160" height="66" rx="7" />
+      <text x="10" y="19" class="ctitle">Local Adapter</text>
+      <text x="10" y="35" class="cmono">vieneu_local.py</text>
+      <text x="10" y="49" class="cbody">VoiceRegistry (voices/)</text>
+      <text x="10" y="61" class="cbody">hf_local.py ONNX patch</text>
+    </g>
+
+    <g transform="translate(186, 136)">
+      <rect class="comp" width="160" height="66" rx="7" />
+      <text x="10" y="19" class="ctitle">Remote Adapter</text>
+      <text x="10" y="35" class="cmono">openai_http.py</text>
+      <text x="10" y="49" class="cbody">Stdlib HTTP client →</text>
+      <text x="10" y="61" class="cmono">/v1/audio/speech</text>
+    </g>
+
+    <!-- Orthogonal internal arrows inside CLI -->
+    <path d="M 174 87 L 184 87" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 230 120 L 230 128 L 94 128 L 94 134" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 266 120 L 266 134" class="ln-internal" marker-end="url(#ar-int)" />
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 4 (CENTER): STUDIO CONTROL PLANE (studio-backend)            -->
+  <!-- x: 462..1002 (width 540), y: 90..714 (height 624)                      -->
+  <!-- ====================================================================== -->
+  <g transform="translate(462, 90)">
+    <rect class="zone-studio" width="540" height="624" rx="12" />
+    <text x="16" y="25" class="ztitle">4. Studio Control Plane (studio-backend)</text>
+    <rect x="472" y="10" width="54" height="19" rx="4" fill="#2a1c15" />
+    <text x="482" y="23" class="badge-orange">:8080</text>
+    <text x="16" y="42" class="zsub">src/voice_lab/studio/ · FastAPI · SQLite WAL · Lightweight (No AI Model Deps)</text>
+
+    <!-- Layer A: Security & Dependencies -->
+    <g transform="translate(16, 54)">
+      <rect class="comp-hi-orange" width="508" height="66" rx="8" />
+      <text x="12" y="19" class="ctitle">FastAPI App, Auth &amp; RBAC Layer (app.py · deps.py · security.py)</text>
+      <text x="12" y="37" class="cbody">• Dual Auth: HS256 JWT (Web) + Personal API Key vlk_... SHA-256 (MCP) · scrypt passwords</text>
+      <text x="12" y="53" class="cbody">• Enforces user status (pending/active/disabled), admin RBAC, CORS &amp; X-Studio-Source</text>
+    </g>
+
+    <!-- Layer B: Route Modules (6 routers in 2x3 grid) -->
+    <text x="16" y="140" class="zsub">API ROUTERS  (routes/*.py)</text>
+
+    <g transform="translate(16, 148)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">auth.py &amp; api_keys.py</text>
+      <text x="10" y="35" class="cmono">/api/auth/* · /api/keys</text>
+      <text x="10" y="50" class="cbody">Login, pending signup, keys</text>
+    </g>
+
+    <g transform="translate(190, 148)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">voices.py</text>
+      <text x="10" y="35" class="cmono">/api/voices/*</text>
+      <text x="10" y="50" class="cbody">3-tier list, clone, sample</text>
+    </g>
+
+    <g transform="translate(364, 148)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">tts.py</text>
+      <text x="10" y="35" class="cmono">/api/tts/*</text>
+      <text x="10" y="50" class="cbody">synthesize · temp · srt-sync</text>
+    </g>
+
+    <g transform="translate(16, 222)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">jobs.py</text>
+      <text x="10" y="35" class="cmono">/api/jobs/*</text>
+      <text x="10" y="50" class="cbody">Batch, SRT parse/run, cancel</text>
+    </g>
+
+    <g transform="translate(190, 222)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">history.py</text>
+      <text x="10" y="35" class="cmono">/api/history/*</text>
+      <text x="10" y="50" class="cbody">Owner WAV/ZIP, web|mcp</text>
+    </g>
+
+    <g transform="translate(364, 222)">
+      <rect class="comp" width="160" height="62" rx="7" />
+      <text x="10" y="18" class="ctitle">admin.py</text>
+      <text x="10" y="35" class="cmono">/api/admin/*</text>
+      <text x="10" y="50" class="cbody">Users, quotas, voices, logs</text>
+    </g>
+
+    <!-- Layer C: Core Domain Services -->
+    <text x="16" y="310" class="zsub">DOMAIN SERVICES &amp; WORKERS</text>
+
+    <g transform="translate(16, 318)">
+      <rect class="comp" width="244" height="90" rx="8" />
+      <text x="12" y="19" class="ctitle">JobManager (jobs.py)</text>
+      <text x="12" y="37" class="cbody">• Daemon thread pool + cancel Event</text>
+      <text x="12" y="52" class="cbody">• Batch line-by-line + ZIP packager</text>
+      <text x="12" y="67" class="cbody">• Uses SRT Assembler (srt.py)</text>
+      <text x="12" y="81" class="cmono">  parse_srt · lay_on_timeline</text>
+    </g>
+
+    <g transform="translate(280, 318)">
+      <rect class="comp-hi-green" width="244" height="90" rx="8" />
+      <text x="12" y="19" class="ctitle">VoiceSyncService (worker_client.py)</text>
+      <text x="12" y="37" class="cbody">• Syncs 25 presets &amp; gender/region</text>
+      <text x="12" y="52" class="cbody">• Auto re-enrolls cloned vc-* clips</text>
+      <text x="12" y="67" class="cbody">  transparently if worker restarts</text>
+      <text x="12" y="81" class="cmono">• Temp clone via hidden tmp-* ID</text>
+    </g>
+
+    <g transform="translate(16, 424)">
+      <rect class="comp" width="244" height="72" rx="8" />
+      <text x="12" y="19" class="ctitle">Audio Utils (audio_utils.py)</text>
+      <text x="12" y="37" class="cbody">• pcm16_bytes_to_float32 → WAV PCM_16</text>
+      <text x="12" y="52" class="cbody">• Soft peak limiter + duration probe</text>
+      <text x="12" y="65" class="cbody">• Parses Bắc / Trung / Nam metadata</text>
+    </g>
+
+    <g transform="translate(280, 424)">
+      <rect class="comp-hi-green" width="244" height="72" rx="8" />
+      <text x="12" y="19" class="ctitle">HTTPWorkerClient (worker_client.py)</text>
+      <text x="12" y="37" class="cbody">• httpx client + Bearer worker API key</text>
+      <text x="12" y="52" class="cbody">• Retries HTTP 429 honoring Retry-After</text>
+      <text x="12" y="65" class="cmono" style="font-size: 9.2px;">/health · /v1/voices · /v1/audio/speech</text>
+    </g>
+
+    <!-- Layer D: Persistence Layer -->
+    <g transform="translate(16, 514)">
+      <rect class="comp-hi-purple" width="508" height="94" rx="8" />
+      <text x="12" y="20" class="ctitle">StudioDB Persistence Layer (db.py · SQLite WAL + RLock)</text>
+      <text x="12" y="38" class="cbody">• Thread-safe transactions (tx()), foreign keys ON, idempotent migrations, admin seeding</text>
+      <text x="12" y="56" class="cmono" style="font-size: 9.4px;">Tables: users · api_keys · voices · generations · jobs · audit_logs</text>
+      <text x="12" y="74" class="cbody">• Enforces voice quotas, tracks 7-day Web vs MCP (generations.source) &amp; audit trail</text>
+    </g>
+
+    <!-- Internal vertical flows inside Studio Backend -->
+    <path d="M 96 120 L 96 144" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 270 120 L 270 144" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 444 120 L 444 144" class="ln-internal" marker-end="url(#ar-int)" />
+
+    <path d="M 96 284 L 96 314" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 444 284 L 444 314" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 260 364 L 276 364" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 138 408 L 138 420" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 402 408 L 402 420" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 138 496 L 138 510" class="ln-internal" marker-end="url(#ar-int)" />
+    <!-- Routers -> StudioDB bus with clean jump bridge over JobManager->VoiceSyncService -->
+    <path d="M 270 284 L 270 359 A 5 5 0 0 1 270 369 L 270 510" class="ln-internal" marker-end="url(#ar-int)" />
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 5 (RIGHT): TTS INFERENCE WORKER (tts-worker)                 -->
+  <!-- x: 1070..1492 (width 422), y: 90..714 (height 624)                     -->
+  <!-- ====================================================================== -->
+  <g transform="translate(1070, 90)">
+    <rect class="zone-worker" width="422" height="624" rx="12" />
+    <text x="16" y="25" class="ztitle">5. TTS Inference Plane (tts-worker)</text>
+    <rect x="356" y="10" width="52" height="19" rx="4" fill="#10291b" />
+    <text x="365" y="23" class="badge-green">:8000</text>
+    <text x="16" y="42" class="zsub">launch.py → apps.openai_speech · Isolated Process</text>
+
+    <!-- Launch & Patch -->
+    <g transform="translate(16, 54)">
+      <rect class="comp" width="390" height="62" rx="8" />
+      <text x="12" y="20" class="ctitle">Bootstrap &amp; ONNX Fix (launch.py · adapters/hf_local.py)</text>
+      <text x="12" y="38" class="cbody">• Patches HuggingFace download to copy real ONNX files</text>
+      <text x="12" y="52" class="cbody">  (avoids onnxruntime &gt;= 1.24.1 external .data symlink error)</text>
+    </g>
+
+    <!-- OpenAI FastAPI Surface -->
+    <g transform="translate(16, 134)">
+      <rect class="comp-hi-green" width="390" height="102" rx="8" />
+      <text x="12" y="20" class="ctitle">OpenAI-Compatible Speech API (apps.openai_speech)</text>
+      <text x="12" y="38" class="cmono" style="font-size: 9.4px;">POST /v1/audio/speech  (pcm/wav · 48k/24k/16k/8k Hz)</text>
+      <text x="12" y="54" class="cmono" style="font-size: 9.4px;">GET  /v1/voices        (25 presets + RAM-enrolled)</text>
+      <text x="12" y="70" class="cmono" style="font-size: 9.4px;">POST /v1/voices        (3–8s clip enrollment in RAM)</text>
+      <text x="12" y="86" class="cmono" style="font-size: 9.4px;">GET  /health · /v1/models · Bearer VIENEU_API_KEY</text>
+    </g>
+
+    <!-- Admission Gate -->
+    <g transform="translate(16, 254)">
+      <rect class="comp" width="390" height="84" rx="8" />
+      <text x="12" y="20" class="ctitle">Concurrency Admission Gate &amp; Resampler</text>
+      <text x="12" y="38" class="cbody">• BoundedSemaphore: 1 (CPU fp32) / 2 (CPU int8) / 16 (GPU)</text>
+      <text x="12" y="54" class="cbody">• Bounded wait queue → returns HTTP 429 + Retry-After</text>
+      <text x="12" y="70" class="cbody">• Streaming soxr resampler (48 kHz → 24k / 16k / 8k)</text>
+    </g>
+
+    <!-- VieNeu Engine Components -->
+    <g transform="translate(16, 356)">
+      <rect class="comp-hi-green" width="390" height="152" rx="8" />
+      <text x="12" y="20" class="ctitle">VieNeu-TTS v3 Turbo Engine (vieneu==3.8.3)</text>
+
+      <rect x="12" y="32" width="178" height="50" rx="6" fill="#141821" stroke="#2a3342" />
+      <text x="20" y="48" class="cmono">Text &amp; G2P (sea-g2p)</text>
+      <text x="20" y="63" class="cbody">VN + EN code-switch</text>
+      <text x="20" y="75" class="cbody">Emotion cues [cười]...</text>
+
+      <rect x="200" y="32" width="178" height="50" rx="6" fill="#141821" stroke="#2a3342" />
+      <text x="208" y="48" class="cmono">Voice Cloning Pipeline</text>
+      <text x="208" y="63" class="cbody">ONNX Denoiser +</text>
+      <text x="208" y="75" class="cbody">Speaker Encoder (RAM)</text>
+
+      <rect x="12" y="92" width="366" height="48" rx="6" fill="#141821" stroke="#245c38" />
+      <text x="20" y="110" class="cmono">Backbone + MOSS Audio Codec (48 kHz native)</text>
+      <text x="20" y="128" class="badge-green" style="font-size: 9.4px;">ONNX Runtime (CPU / Apple Silicon)  |  PyTorch (NVIDIA CUDA)</text>
+    </g>
+
+    <!-- Runtime Properties -->
+    <g transform="translate(16, 526)">
+      <rect class="comp" width="390" height="82" rx="8" />
+      <text x="12" y="20" class="ctitle">Runtime Properties</text>
+      <text x="12" y="38" class="cbody">• Single Uvicorn worker (model state is process-local)</text>
+      <text x="12" y="54" class="cbody">• Startup warm-up pass before /health reports ready</text>
+      <text x="12" y="70" class="cbody">• 25 bundled presets (Bắc / Trung / Nam · default: Hải Đăng)</text>
+    </g>
+
+    <!-- Internal vertical arrows inside Worker -->
+    <path d="M 211 116 L 211 130" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 211 236 L 211 250" class="ln-internal" marker-end="url(#ar-int)" />
+    <path d="M 211 338 L 211 352" class="ln-internal" marker-end="url(#ar-int)" />
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SUBSYSTEM 6 (BOTTOM-RIGHT): PERSISTENT STORAGE & VOLUMES               -->
+  <!-- x: 462..1492 (width 1030), y: 762..978 (height 216)                    -->
+  <!-- ====================================================================== -->
+  <g transform="translate(462, 762)">
+    <rect class="zone-store" width="1030" height="216" rx="12" />
+    <text x="16" y="25" class="ztitle">6. Persistent Storage &amp; Docker Volumes</text>
+    <text x="16" y="42" class="zsub">Separated by durability, sensitivity &amp; growth profile</text>
+
+    <!-- Store 1: studio_data -->
+    <g transform="translate(16, 56)">
+      <rect class="comp-hi-purple" width="376" height="144" rx="8" />
+      <text x="12" y="20" class="ctitle">studio_data  (Docker Volume → /data/studio)</text>
+      <text x="12" y="40" class="badge-purple">• studio.db (SQLite WAL)</text>
+      <text x="20" y="56" class="cbody">users, api_keys, voices, generations, jobs, audit_logs</text>
+      <text x="12" y="76" class="badge-purple">• voices/&lt;voice_id&gt;.&lt;ext&gt;</text>
+      <text x="20" y="92" class="cbody">Private/Shared 3–8 s clips (sensitive · used for re-enroll)</text>
+      <text x="12" y="112" class="badge-purple">• outputs/&lt;user_id&gt;/&lt;gen_id&gt;.{wav,zip}</text>
+      <text x="20" y="128" class="cbody">Generated WAV 48 kHz (~5.76 MB/min) &amp; Batch archives</text>
+    </g>
+
+    <!-- Store 2: outputs/mcp -->
+    <g transform="translate(408, 56)">
+      <rect class="comp-hi-purple" width="268" height="144" rx="8" />
+      <text x="12" y="20" class="ctitle">./outputs/mcp  (Host Bind)</text>
+      <text x="12" y="40" class="badge-purple">→ /data/mcp_outputs</text>
+      <text x="12" y="62" class="cbody">• Exported .wav / .mp3 clips</text>
+      <text x="12" y="80" class="cbody">• Per-scene HyperFrames folders</text>
+      <text x="12" y="98" class="cbody">• voice_manifest.json timings</text>
+      <text x="12" y="118" class="cbody">• Accessible directly on host disk</text>
+    </g>
+
+    <!-- Store 3: tts_models & hf_cache -->
+    <g transform="translate(692, 56)">
+      <rect class="comp-hi-purple" width="322" height="144" rx="8" />
+      <text x="12" y="20" class="ctitle">tts_models &amp; tts_hf_cache</text>
+      <text x="12" y="40" class="badge-purple">→ /data/models · /data/huggingface</text>
+      <text x="12" y="62" class="cbody">• Real ONNX backbone &amp; codec graphs</text>
+      <text x="12" y="80" class="cbody">• Speaker encoder &amp; denoiser weights</text>
+      <text x="12" y="98" class="cbody">• ~2–3 GB static cache (re-downloadable)</text>
+      <text x="12" y="118" class="cbody">• Eliminates cold-start downloads</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- CROSS-SUBSYSTEM INTERCONNECTION ARROWS                                 -->
+  <!-- Clean non-overlapping lanes:                                           -->
+  <!--   Left gutter x=388..462: orange at x=410, sky at x=444                -->
+  <!--   Right gutter x=1002..1070: green at x=1024, gray CLI at x=1054       -->
+  <!--   Horizontal channel y=714..762: purple MCP at y=728, gray CLI at y=748-->
+  <!-- ====================================================================== -->
+
+  <!-- 1. studio-web (Nginx) -> studio-backend (Auth/FastAPI) -->
+  <path d="M 374 379 L 410 379 L 410 168 L 476 168" class="ln-orange" marker-end="url(#ar-orange)" />
+  <rect class="pill" x="390" y="252" width="44" height="32" rx="4" />
+  <text x="396" y="265" class="badge-orange">/api/*</text>
+  <text x="401" y="278" class="badge-orange">JWT</text>
+
+  <!-- 2. voice-mcp (StudioMCPAdapter) -> studio-backend (Auth/FastAPI) -->
+  <path d="M 374 673 L 444 673 L 444 192 L 476 192" class="ln-sky" marker-end="url(#ar-sky)" />
+  <rect class="pill" x="421" y="492" width="46" height="32" rx="4" />
+  <text x="428" y="505" class="badge-sky">vlk_</text>
+  <text x="431" y="518" class="badge-sky">MCP</text>
+
+  <!-- 3. studio-backend (HTTPWorkerClient) -> tts-worker (OpenAI Speech API) -->
+  <path d="M 986 550 L 1024 550 L 1024 268 L 1084 268" class="ln-green" marker-end="url(#ar-green)" />
+  <rect class="pill" x="1003" y="388" width="44" height="32" rx="4" />
+  <text x="1009" y="401" class="badge-green">/v1/*</text>
+  <text x="1012" y="414" class="badge-green">PCM</text>
+
+  <!-- 4. CLI Remote Adapter -> tts-worker (dedicated lower channel y=748, rail x=1054) -->
+  <path d="M 374 931 L 420 931 L 420 748 L 1054 748 L 1054 294 L 1084 294" class="ln-muted" marker-end="url(#ar-muted)" />
+  <rect class="pill" x="1016" y="739" width="52" height="18" rx="4" />
+  <text x="1022" y="751" class="badge-muted">CLI→v1</text>
+
+  <!-- 5. StudioDB -> studio_data volume -->
+  <path d="M 658 698 L 658 816" class="ln-purple" marker-end="url(#ar-purple)" />
+
+  <!-- 6. voice-mcp (Export) -> ./outputs/mcp bind mount (dedicated upper channel y=728) -->
+  <path d="M 122 700 L 122 728 L 1004 728 L 1004 816" class="ln-purple" marker-end="url(#ar-purple)" />
+  <rect class="pill" x="760" y="719" width="76" height="18" rx="4" />
+  <text x="767" y="731" class="badge-purple">MCP export</text>
+
+  <!-- 7. tts-worker -> tts_models & tts_hf_cache -->
+  <path d="M 1315 714 L 1315 816" class="ln-purple" marker-end="url(#ar-purple)" />
+</svg>
